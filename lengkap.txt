@@ -1,0 +1,143 @@
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+// Import icon yang dibutuhkan
+import { Lock, User, GraduationCap, Plus, FileText, X, Camera, CheckCircle2 } from 'lucide-react';
+
+// --- KOMPONEN SPLASH SCREEN ---
+const SplashScreen = () => (
+  <motion.div
+    initial={{ opacity: 1 }}
+    exit={{ opacity: 0 }}
+    className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-indigo-600 text-white"
+  >
+    <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
+      <GraduationCap size={80} />
+    </motion.div>
+    <h1 className="text-3xl font-black tracking-tighter mt-4">E-IZIN SANTRI</h1>
+    <p className="text-indigo-200 animate-pulse">Memuat sistem...</p>
+  </motion.div>
+);
+
+export default function App() {
+  const [loading, setLoading] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false); // State untuk cek login
+  const [showForm, setShowForm] = useState(false);    // State modal dashboard
+
+  useEffect(() => {
+    setTimeout(() => setLoading(false), 2000);
+  }, []);
+
+  // Fungsi saat tombol login ditekan
+  const handleLogin = () => {
+    // Nanti di sini tambahkan logika Supabase
+    setIsLoggedIn(true); 
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F1F5F9] flex justify-center">
+      <AnimatePresence>
+        {loading && <SplashScreen key="splash" />}
+      </AnimatePresence>
+
+      {!loading && (
+        <div className="w-full max-w-md bg-white min-h-screen shadow-xl relative overflow-hidden flex flex-col">
+          
+          {/* KONDISI 1: JIKA BELUM LOGIN */}
+          {!isLoggedIn ? (
+            <motion.div 
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+              className="flex flex-col items-center justify-center p-8 pt-20"
+            >
+              <div className="bg-indigo-600 w-20 h-20 rounded-3xl flex items-center justify-center mb-6 shadow-xl shadow-indigo-200 rotate-3">
+                <Lock className="text-white" size={32} />
+              </div>
+              <h2 className="text-2xl font-black text-slate-800">LOGIN SANTRI</h2>
+              <p className="text-slate-400 text-sm mb-8">Masukkan NIS untuk izin/sakit</p>
+              
+              <div className="w-full space-y-4">
+                <div className="relative">
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+                  <input type="text" placeholder="NIS Santri" className="w-full pl-12 pr-4 py-4 bg-slate-50 rounded-2xl ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+                  <input type="password" placeholder="Password" className="w-full pl-12 pr-4 py-4 bg-slate-50 rounded-2xl ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <button 
+                  onClick={handleLogin}
+                  className="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-indigo-100 active:scale-95 transition-all"
+                >
+                  MASUK KE SISTEM
+                </button>
+              </div>
+            </motion.div>
+
+          ) : (
+            /* KONDISI 2: JIKA SUDAH LOGIN (DASHBOARD) */
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex-1 flex flex-col">
+              {/* Header Dashboard */}
+              <div className="bg-indigo-600 p-6 pt-12 rounded-b-[2.5rem] shadow-lg">
+                <div className="flex justify-between items-start text-white">
+                  <div>
+                    <p className="text-indigo-100 text-sm">Selamat Datang,</p>
+                    <h1 className="text-2xl font-bold text-white">Ahmad Syarif</h1>
+                  </div>
+                  <button onClick={() => setIsLoggedIn(false)} className="text-[10px] bg-white/20 px-3 py-1 rounded-full">Keluar</button>
+                </div>
+                <div className="grid grid-cols-2 gap-4 mt-6">
+                   <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 text-white">
+                      <p className="text-[10px] font-black opacity-70">TOTAL IZIN</p>
+                      <p className="text-2xl font-bold">2</p>
+                   </div>
+                   <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 text-white">
+                      <p className="text-[10px] font-black opacity-70">TOTAL SAKIT</p>
+                      <p className="text-2xl font-bold">1</p>
+                   </div>
+                </div>
+              </div>
+
+              {/* List Riwayat */}
+              <div className="p-6 flex-1">
+                <h3 className="font-bold text-slate-800 mb-4">Riwayat Terbaru</h3>
+                <div className="space-y-3">
+                  <div className="flex items-center p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center mr-4"><FileText size={20}/></div>
+                    <div className="flex-1">
+                       <h4 className="font-bold text-sm">Izin Pulang</h4>
+                       <p className="text-[10px] text-slate-400">25 April 2026</p>
+                    </div>
+                    <CheckCircle2 size={18} className="text-emerald-500" />
+                  </div>
+                </div>
+              </div>
+
+              {/* FAB Button */}
+              <button 
+                onClick={() => setShowForm(true)}
+                className="absolute bottom-8 right-6 w-16 h-16 bg-indigo-600 rounded-3xl shadow-2xl flex items-center justify-center text-white border-4 border-white"
+              >
+                <Plus size={32} />
+              </button>
+            </motion.div>
+          )}
+
+          {/* MODAL BOTTOM SHEET (Sama seperti kode sebelumnya) */}
+          <AnimatePresence>
+            {showForm && (
+              <>
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowForm(false)} className="fixed inset-0 bg-black/40 z-40" />
+                <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} className="absolute bottom-0 left-0 right-0 bg-white rounded-t-[3rem] z-50 p-8 shadow-2xl">
+                   <div className="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-6" />
+                   <h2 className="text-xl font-black mb-4">Ajukan Izin</h2>
+                   <textarea placeholder="Alasan..." className="w-full p-4 bg-slate-50 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 mb-4 h-32" />
+                   <button className="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold">KIRIM SEKARANG</button>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>
+
+        </div>
+      )}
+    </div>
+  );
+}
